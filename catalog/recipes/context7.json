@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "context7",
+  "namespace": "io.upstash.context7",
+  "version": "4.9.9",
+  "name": "Context7",
+  "summary": "为 Agent 提供最新版本的库文档与代码示例",
+  "description": "按库名与主题检索最新的官方文档片段，减少模型使用过时 API 的情况。",
+  "icon": "context7",
+  "author": { "name": "Upstash", "url": "https://github.com/upstash/context7" },
+  "license": "MIT",
+  "repository": "https://github.com/upstash/context7",
+  "categories": ["dev", "web"],
+  "tags": ["docs", "documentation", "search", "reference"],
+  "trust": { "level": "verified", "publisher": "Upstash" },
+  "risk": ["exec", "network"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@${version}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@upstash/context7-mcp@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "resolve-library-id", "description": "解析库名称对应的 Context7 ID" },
+    { "name": "get-library-docs", "description": "获取指定库的文档" }
+  ],
+  "stats": { "popularity": 92 }
+}

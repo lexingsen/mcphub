@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "playwright",
+  "namespace": "com.microsoft.playwright",
+  "version": "0.0.87",
+  "name": "Playwright",
+  "summary": "浏览器自动化：导航、点击、截图与表单填写",
+  "description": "通过 Playwright 驱动真实浏览器，让 Agent 打开网页、点击元素、填写表单、截图并提取页面内容。首次使用需要下载浏览器内核。",
+  "icon": "playwright",
+  "author": { "name": "Microsoft", "url": "https://github.com/microsoft/playwright-mcp" },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/microsoft/playwright-mcp",
+  "categories": ["browser"],
+  "tags": ["browser", "automation", "testing", "screenshots", "e2e"],
+  "trust": { "level": "verified", "publisher": "Microsoft" },
+  "risk": ["exec", "network", "fs.read", "external.write"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@${version}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@playwright/mcp@${version}"] },
+      "timeoutSec": 30,
+      "notes": "首次运行可能需要执行 npx playwright install 下载浏览器。"
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "browser_navigate", "description": "打开网页" },
+    { "name": "browser_click", "description": "点击页面元素" },
+    { "name": "browser_type", "description": "输入文本" },
+    { "name": "browser_take_screenshot", "description": "页面截图" }
+  ],
+  "stats": { "popularity": 94 }
+}

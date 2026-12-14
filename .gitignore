@@ -1,0 +1,12 @@
+# Rust build artifacts
+/target/
+
+# Frontend dependencies (src/dist is committed so the Rust binary builds out of the box)
+/src/node_modules/
+
+# Local runtime / test data
+.tmp-*/
+*.log
+runtime.json
+.DS_Store
+Thumbs.db

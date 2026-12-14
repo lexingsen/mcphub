@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "id": "filesystem",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2025.12.18",
+  "name": "Filesystem",
+  "summary": "在允许的目录内读写与搜索本地文件",
+  "description": "提供文件读写、目录遍历、搜索等工具。只有 ALLOWED_DIR 指定的目录可见，适合让 Agent 安全地操作项目文件。",
+  "icon": "filesystem",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["files"],
+  "tags": ["filesystem", "files", "local", "search"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "fs.read", "fs.write"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@${version}", "${ALLOWED_DIR}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem@${version}", "${ALLOWED_DIR}"] },
+      "timeoutSec": 20
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "docker", "version": ">=20" }],
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "--mount", "type=bind,src=${ALLOWED_DIR},dst=/projects", "mcp/filesystem", "/projects"],
+      "notes": "需要本机 Docker 守护进程正在运行。"
+    }
+  ],
+  "inputs": [
+    { "key": "ALLOWED_DIR", "label": "允许访问的目录", "description": "MCP 只能读写该目录下的文件。", "type": "path", "required": true, "default": "${workspace}" }
+  ],
+  "tools": [
+    { "name": "read_file", "description": "读取文件内容" },
+    { "name": "write_file", "description": "写入文件" },
+    { "name": "list_directory", "description": "列出目录内容" },
+    { "name": "search_files", "description": "递归搜索文件" }
+  ],
+  "stats": { "popularity": 99 }
+}

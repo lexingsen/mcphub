@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/mcphub-core",
+  "crates/mcphub-adapters",
+  "crates/mcphub-fs",
+  "crates/mcphub-app",
+  "crates/mcphub-server",
+  "crates/mcphub-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+anyhow = "1"
+sha2 = "0.10"
+hex = "0.4"
+uuid = { version = "1", features = ["v4"] }
+toml_edit = "0.25"
+regex = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "time", "sync", "signal", "net", "fs"] }
+axum = { version = "0.8", features = ["json"] }
+bytes = "1"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["fs"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures-util = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+rust-embed = "8"
+mime_guess = "2"
+hmac = "0.12"
+base64 = "0.22"
+subtle = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true

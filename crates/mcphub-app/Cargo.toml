@@ -1,0 +1,21 @@
+[package]
+name = "mcphub-app"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mcphub-core = { path = "../mcphub-core" }
+mcphub-adapters = { path = "../mcphub-adapters" }
+mcphub-fs = { path = "../mcphub-fs" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+uuid.workspace = true
+regex.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+anyhow.workspace = true
+toml_edit.workspace = true
+futures-util.workspace = true

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "time",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2026.12.5",
+  "name": "Time",
+  "summary": "时区换算与获取当前时间",
+  "description": "让 Agent 感知当前时间并在不同时区之间换算。",
+  "icon": "time",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["productivity"],
+  "tags": ["time", "timezone", "clock"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec"],
+  "variants": [
+    {
+      "id": "uvx",
+      "label": "uvx (Python)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "uv", "version": ">=0.4" }],
+      "command": "uvx",
+      "args": ["mcp-server-time==${version}"],
+      "timeoutSec": 30
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "get_current_time", "description": "获取指定时区的当前时间" },
+    { "name": "convert_time", "description": "时区换算" }
+  ],
+  "stats": { "popularity": 68 }
+}

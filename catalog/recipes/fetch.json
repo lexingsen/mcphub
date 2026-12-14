@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fetch",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2026.12.11",
+  "name": "Fetch",
+  "summary": "抓取网页并转换为适合模型阅读的 Markdown",
+  "description": "获取指定 URL 的内容，转换为 Markdown，并可选地按 robots.txt 规则处理。适合让 Agent 阅读在线文档与文章。",
+  "icon": "fetch",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["web"],
+  "tags": ["fetch", "web", "markdown", "http"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "network"],
+  "variants": [
+    {
+      "id": "uvx",
+      "label": "uvx (Python)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "uv", "version": ">=0.4" }],
+      "command": "uvx",
+      "args": ["mcp-server-fetch==${version}"],
+      "timeoutSec": 30
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "fetch", "description": "抓取 URL 并转换为 Markdown" }
+  ],
+  "stats": { "popularity": 88 }
+}

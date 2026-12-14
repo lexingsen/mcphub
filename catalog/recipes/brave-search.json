@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "brave-search",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "0.6.2",
+  "name": "Brave Search",
+  "summary": "使用 Brave 搜索网页、新闻与图片",
+  "description": "通过 Brave Search API 进行网页、本地、图片、视频与新闻搜索。需要 Brave Search API 订阅令牌。",
+  "icon": "search",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["web"],
+  "tags": ["search", "web", "news", "brave"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "network", "secrets"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search@${version}"],
+      "env": { "BRAVE_API_KEY": "${BRAVE_API_KEY}" },
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-brave-search@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [
+    { "key": "BRAVE_API_KEY", "label": "Brave Search API Key", "description": "在 Brave Search API 控制台创建，通常以 BSA 开头。", "type": "secret", "required": true, "placeholder": "BSA…" }
+  ],
+  "tools": [
+    { "name": "brave_web_search", "description": "网页搜索" },
+    { "name": "brave_local_search", "description": "本地搜索" }
+  ],
+  "stats": { "popularity": 82 }
+}

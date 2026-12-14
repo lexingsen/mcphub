@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "postgres",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "0.6.2",
+  "name": "PostgreSQL",
+  "summary": "连接 PostgreSQL 数据库并执行只读 SQL",
+  "description": "通过连接字符串连接 PostgreSQL，查看表结构并执行只读查询。请使用权限最小的只读账号。",
+  "icon": "postgres",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["database"],
+  "tags": ["postgres", "postgresql", "database", "sql"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "network", "secrets"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres@${version}", "${DATABASE_URL}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-postgres@${version}", "${DATABASE_URL}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [
+    { "key": "DATABASE_URL", "label": "PostgreSQL 连接字符串", "description": "形如 postgresql://user:password@host:5432/dbname，包含密码，按密钥处理。", "type": "secret", "required": true, "placeholder": "postgresql://readonly:••••@localhost:5432/app" }
+  ],
+  "tools": [
+    { "name": "query", "description": "执行只读 SQL 查询" }
+  ],
+  "stats": { "popularity": 78 }
+}

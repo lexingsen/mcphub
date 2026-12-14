@@ -1,0 +1,10 @@
+[package]
+name = "mcphub-adapters"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mcphub-core = { path = "../mcphub-core" }
+serde.workspace = true
+serde_json.workspace = true
+toml_edit.workspace = true

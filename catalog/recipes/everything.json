@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "everything",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2026.8.31",
+  "name": "Everything",
+  "summary": "MCP 协议全特性演示与测试服务",
+  "description": "官方示例服务器，覆盖工具、资源、提示词、采样等 MCP 特性，常用于验证 Agent 的 MCP 客户端实现与排查问题。",
+  "icon": "everything",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["dev"],
+  "tags": ["testing", "demo", "official", "sample"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "network"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-everything@${version}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-everything@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "echo", "description": "回显输入内容" },
+    { "name": "add", "description": "两数相加" },
+    { "name": "longTask", "description": "模拟长任务与进度通知" }
+  ],
+  "stats": { "popularity": 72 }
+}

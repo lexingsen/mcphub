@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sqlite",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2025.4.25",
+  "name": "SQLite",
+  "summary": "查询与修改本地 SQLite 数据库",
+  "description": "连接本机 SQLite 数据库文件，提供表结构查看、只读查询与数据写入等工具。",
+  "icon": "sqlite",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["database"],
+  "tags": ["sqlite", "database", "sql", "local"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "fs.read", "fs.write"],
+  "variants": [
+    {
+      "id": "uvx",
+      "label": "uvx (Python)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "uv", "version": ">=0.4" }],
+      "command": "uvx",
+      "args": ["mcp-server-sqlite==${version}", "--db-path", "${DB_PATH}"],
+      "timeoutSec": 30
+    }
+  ],
+  "inputs": [
+    { "key": "DB_PATH", "label": "SQLite 数据库文件", "description": "本机数据库文件的绝对路径，不存在时会创建。", "type": "path", "required": true, "default": "${workspace}/data.db" }
+  ],
+  "tools": [
+    { "name": "read_query", "description": "执行 SELECT 查询" },
+    { "name": "write_query", "description": "执行写入语句" },
+    { "name": "list_tables", "description": "列出数据库表" },
+    { "name": "describe_table", "description": "查看表结构" }
+  ],
+  "stats": { "popularity": 80 }
+}

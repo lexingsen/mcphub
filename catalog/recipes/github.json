@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "id": "github",
+  "namespace": "io.github.github",
+  "version": "2025.4.8",
+  "name": "GitHub",
+  "summary": "管理 GitHub 仓库、Issue、PR 与代码搜索",
+  "description": "连接 GitHub API，让 Agent 读取仓库信息、检索代码、管理 Issue 与 Pull Request。建议使用细粒度个人访问令牌并仅授予所需权限。",
+  "icon": "github",
+  "author": { "name": "GitHub", "url": "https://github.com/github" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["dev"],
+  "tags": ["git", "github", "issues", "pull-requests", "code-search"],
+  "trust": { "level": "verified", "publisher": "GitHub" },
+  "risk": ["exec", "network", "secrets", "external.write"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@${version}"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" },
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-github@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [
+    { "key": "GITHUB_TOKEN", "label": "GitHub 个人访问令牌", "description": "建议使用细粒度令牌，仅授予需要的仓库权限。", "type": "secret", "required": true, "placeholder": "ghp_… / github_pat_…" }
+  ],
+  "tools": [
+    { "name": "search_repositories", "description": "搜索仓库" },
+    { "name": "get_file_contents", "description": "读取文件内容" },
+    { "name": "create_issue", "description": "创建 Issue" },
+    { "name": "create_pull_request", "description": "创建 Pull Request" }
+  ],
+  "stats": { "popularity": 96 }
+}

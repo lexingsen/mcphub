@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "id": "slack",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2025.4.25",
+  "name": "Slack",
+  "summary": "读取频道消息与发送 Slack 消息",
+  "description": "通过 Slack Bot 令牌访问工作区：列出频道、读取消息历史、发送消息与回复线程。",
+  "icon": "slack",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["collab"],
+  "tags": ["slack", "chat", "messaging", "team"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "network", "secrets", "external.write"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-slack@${version}"],
+      "env": { "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}", "SLACK_TEAM_ID": "${SLACK_TEAM_ID}" },
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-slack@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [
+    { "key": "SLACK_BOT_TOKEN", "label": "Slack Bot Token", "description": "以 xoxb- 开头的 Bot 用户令牌。", "type": "secret", "required": true, "placeholder": "xoxb-…" },
+    { "key": "SLACK_TEAM_ID", "label": "Slack Team ID", "description": "工作区 ID，以 T 开头。", "type": "string", "required": true, "placeholder": "T01234567" }
+  ],
+  "tools": [
+    { "name": "slack_list_channels", "description": "列出公开频道" },
+    { "name": "slack_post_message", "description": "发送消息" },
+    { "name": "slack_reply_to_thread", "description": "回复消息线程" },
+    { "name": "slack_get_channel_history", "description": "读取频道历史消息" }
+  ],
+  "stats": { "popularity": 76 }
+}

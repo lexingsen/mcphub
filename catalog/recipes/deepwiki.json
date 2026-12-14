@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "deepwiki",
+  "namespace": "com.devin.deepwiki",
+  "version": "1.0.0",
+  "name": "DeepWiki",
+  "summary": "为任意 GitHub 仓库生成架构文档与问答（远程 MCP）",
+  "description": "远程 Streamable HTTP MCP 服务：读取仓库的自动生成文档，或就代码库实现提问。无需本地安装任何进程，只需 Agent 支持远程 MCP。",
+  "icon": "deepwiki",
+  "author": { "name": "Devin", "url": "https://deepwiki.com" },
+  "license": "Proprietary",
+  "repository": "https://deepwiki.com",
+  "categories": ["dev", "web"],
+  "tags": ["docs", "wiki", "github", "remote", "http"],
+  "trust": { "level": "community", "publisher": "Devin" },
+  "risk": ["network"],
+  "variants": [
+    {
+      "id": "http",
+      "label": "Streamable HTTP（远程）",
+      "transport": "http",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [],
+      "url": "https://mcp.deepwiki.com/mcp",
+      "timeoutSec": 15
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "read_wiki_structure", "description": "查看仓库文档目录" },
+    { "name": "read_wiki_contents", "description": "读取文档内容" },
+    { "name": "ask_question", "description": "就代码库提问" }
+  ],
+  "stats": { "popularity": 74 }
+}

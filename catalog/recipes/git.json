@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "git",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2026.12.11",
+  "name": "Git",
+  "summary": "读取、搜索与操作本地 Git 仓库",
+  "description": "提供查看提交历史、查看差异、搜索文件、提交与分支管理等工具，操作限定在指定的仓库目录内。",
+  "icon": "git",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["dev"],
+  "tags": ["git", "vcs", "commits", "local"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "fs.read", "fs.write"],
+  "variants": [
+    {
+      "id": "uvx",
+      "label": "uvx (Python)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "uv", "version": ">=0.4" }],
+      "command": "uvx",
+      "args": ["mcp-server-git==${version}", "--repository", "${REPO_DIR}"],
+      "timeoutSec": 30
+    }
+  ],
+  "inputs": [
+    { "key": "REPO_DIR", "label": "Git 仓库目录", "description": "允许操作的本地仓库路径。", "type": "path", "required": true, "default": "${workspace}" }
+  ],
+  "tools": [
+    { "name": "git_log", "description": "查看提交历史" },
+    { "name": "git_diff", "description": "查看差异" },
+    { "name": "git_status", "description": "查看工作区状态" },
+    { "name": "git_create_branch", "description": "创建分支" }
+  ],
+  "stats": { "popularity": 86 }
+}

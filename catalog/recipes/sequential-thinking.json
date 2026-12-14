@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sequential-thinking",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2026.8.31",
+  "name": "Sequential Thinking",
+  "summary": "结构化的分步推理与反思",
+  "description": "为复杂问题提供动态、可反思的分步思考流程，帮助 Agent 拆解问题并修正推理路径。",
+  "icon": "thinking",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["data"],
+  "tags": ["reasoning", "thinking", "planning"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@${version}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-sequential-thinking@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "sequentialthinking", "description": "记录一步思考并继续或修正推理" }
+  ],
+  "stats": { "popularity": 90 }
+}

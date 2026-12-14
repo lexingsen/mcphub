@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "memory",
+  "namespace": "io.github.modelcontextprotocol",
+  "version": "2026.8.31",
+  "name": "Memory",
+  "summary": "基于知识图谱的持久化记忆",
+  "description": "让 Agent 在对话之间保存和检索实体、关系与观察结果，数据保存在本机 JSONL 文件中。",
+  "icon": "memory",
+  "author": { "name": "Model Context Protocol", "url": "https://github.com/modelcontextprotocol" },
+  "license": "MIT",
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "categories": ["data"],
+  "tags": ["memory", "knowledge-graph", "local"],
+  "trust": { "level": "official", "publisher": "Model Context Protocol" },
+  "risk": ["exec", "fs.read", "fs.write"],
+  "variants": [
+    {
+      "id": "npx",
+      "label": "npx (Node)",
+      "transport": "stdio",
+      "platforms": { "os": ["macos", "linux", "windows"], "arch": ["x64", "arm64"] },
+      "requires": [{ "kind": "runtime", "name": "node", "version": ">=18" }],
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory@${version}"],
+      "windows": { "command": "cmd", "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-memory@${version}"] },
+      "timeoutSec": 20
+    }
+  ],
+  "inputs": [],
+  "tools": [
+    { "name": "create_entities", "description": "创建实体" },
+    { "name": "create_relations", "description": "创建关系" },
+    { "name": "search_nodes", "description": "搜索知识图谱" }
+  ],
+  "stats": { "popularity": 84 }
+}
