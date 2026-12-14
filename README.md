@@ -4,11 +4,25 @@
 
 后端 Rust · 前端 React + [tea-component] · 单个 `mcphub` 二进制在本机启动 Web 服务并内嵌托管前端 · Windows / macOS / Linux · x86_64 + arm64。
 
-你现在在仓库根目录看到的 `README.md`，早期是作为产品设计文档写的；现在它已整理为项目说明。完整的产品 / 架构 / 规范设计文档在 [`docs/`](./docs) 目录：
+完整的产品 / 架构 / 规范设计文档在 [`docs/`](./docs) 目录：
 
 - [docs/PRD.md](./docs/PRD.md) — 产品需求文档
 - [docs/architecture.md](./docs/architecture.md) — 技术架构
 - [docs/catalog-spec.md](./docs/catalog-spec.md) — 市场目录与适配器规范
+
+## 界面截图
+
+| 概览 | MCP 市场 |
+| --- | --- |
+| ![概览](./docs/screenshots/dashboard.png) | ![MCP 市场](./docs/screenshots/market.png) |
+| **配方详情** | **分发向导：预览差异** |
+| ![配方详情](./docs/screenshots/recipe-detail.png) | ![分发向导预览](./docs/screenshots/wizard-preview.png) |
+| **已安装：分发矩阵（含漂移检测）** | **体检：真实 MCP 握手** |
+| ![已安装分发矩阵](./docs/screenshots/installed-matrix.png) | ![体检](./docs/screenshots/doctor.png) |
+| **历史与快照** | **设置与 Agent 配置路径** |
+| ![历史与快照](./docs/screenshots/history.png) | ![设置](./docs/screenshots/settings.png) |
+
+> 截图使用演示数据在 Windows 上截取（1440×900 视口）。
 
 ## 它解决什么问题
 
