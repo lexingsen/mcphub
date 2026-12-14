@@ -1,16 +1,33 @@
-# MCPhub · 产品设计文档
+# MCPhub
 
 > **一次配置，处处可用** —— 本地优先的多 Code Agent MCP 市场与分发中心。
-> 后端 Rust · 前端 React + TEA 组件库（`tea-component`）的 **Web 页面** · 单个 `mcphub` 二进制在本机启动服务并内嵌托管前端，浏览器访问 · macOS / Windows / Linux · arm64 + x86_64 · **不使用 Tauri 或任何桌面壳**
 
-> **状态（2026-12-15）**：已完成可运行的 **MVP 垂直切片**（Rust 服务端 + 内嵌 React/tea-component 前端），可直接启动使用；详见下方「当前实现」与「已知简化」。完整产品设计仍以下方文档为准（v0.2 Draft）。
+后端 Rust · 前端 React + [tea-component] · 单个 `mcphub` 二进制在本机启动 Web 服务并内嵌托管前端 · Windows / macOS / Linux · x86_64 + arm64。
+
+你现在在仓库根目录看到的 `README.md`，早期是作为产品设计文档写的；现在它已整理为项目说明。完整的产品 / 架构 / 规范设计文档在 [`docs/`](./docs) 目录：
+
+- [docs/PRD.md](./docs/PRD.md) — 产品需求文档
+- [docs/architecture.md](./docs/architecture.md) — 技术架构
+- [docs/catalog-spec.md](./docs/catalog-spec.md) — 市场目录与适配器规范
+
+## 它解决什么问题
+
+同一个 MCP 服务器，要在 Claude Code、Cursor、VS Code、Codex CLI、Gemini CLI、Windsurf、Cline、OpenCode 里分别配置一遍；不同 Agent 的配置文件格式不同（JSON / JSONC / TOML），密钥、项目级作用域、改坏了怎么恢复也是问题。
+
+MCPhub 把这件事标准化：
+
+- **市场**：本地可离线使用的 MCP 目录，按分类、标签、传输方式、信任等级、运行时可用性与分发状态筛选。
+- **本地发现**：自动发现本机各 Code Agent 已有的 MCP 配置，未接管的条目可一键纳管。
+- **分发**：同一配方安装为实例后，可分发到任意「Agent × 用户级/项目级」；写入前预览真实 diff，写入时保留 JSONC 注释、未知字段与格式。
+- **矩阵与漂移**：实例 × Agent 一览，启停、编辑重分发、移除绑定；语义哈希检测配置漂移，支持覆盖 / 采纳 / 取消纳管。
+- **体检与恢复**：真实 MCP 握手（`initialize` → `tools/list`）检查连通性；每次写入前自动快照，可看差异并一键恢复；审计日志记录所有操作。
 
 ## 快速开始
 
-前置：Rust 工具链（stable，已在 1.99 验证）、Node.js 18+ 与 npm（仅构建前端时需要）。
+前置：Rust 工具链（stable，已在 1.99 验证）、Node.js 18+ 与 npm（仅从头构建前端时需要）。
 
 ```bash
-# 1) 构建前端（产物输出到 src/dist）
+# 1) 构建前端（产物输出到 src/dist；仓库已包含构建好的 src/dist，可跳过这步）
 cd src
 npm install
 npm run build
@@ -39,9 +56,7 @@ cargo build --release -p mcphub-cli
 
 测试：`cargo test --workspace`（包含适配器格式保真写回等 13 个集成测试）。
 
-## 当前实现（MVP 垂直切片）
-
-**仓库结构**
+## 仓库结构
 
 ```
 crates/
@@ -53,10 +68,10 @@ crates/
   mcphub-cli/       mcphub 可执行文件入口
 catalog/recipes/    15 个内置配方（编译时打包进二进制）
 src/                React 18 + tea-component 2.8 + TanStack Query + zustand 前端
-docs/               产品/架构/目录规范设计文档
+docs/               产品 / 架构 / 目录规范设计文档
 ```
 
-**已实现能力**
+## 功能说明
 
 - **本地 Web 服务与安全**：仅监听 `127.0.0.1`；每次启动生成随机访问令牌，`/auth?token=` 换取 `HttpOnly; SameSite=Strict` 会话 Cookie 后 302 回到首页；命令 API `POST /api/v1/commands/<name>` 需要 CSRF 头 + JSON + Origin/Sec-Fetch-Site 校验（支持 `Authorization: Bearer` 自动化调用）；校验 Host 必须为本机回环；无 CORS；CSP 等安全响应头；`GET /api/v1/events` SSE 实时通知前端刷新。
 - **MCP 市场**：15 个内置配方（filesystem、github、memory、sequential-thinking、everything、brave-search、slack、postgres、playwright、context7、fetch、git、time、sqlite、deepwiki），支持关键词搜索、分类、标签、传输方式、信任等级、运行时可用性、分发状态过滤，分面计数、排序、分页；配方详情抽屉展示变体、输入项、工具、风险/信任标签。
@@ -76,40 +91,26 @@ docs/               产品/架构/目录规范设计文档
 - **适配器差异**：Codex 仅支持 stdio 变体；Windsurf 与 Cline 仅支持用户级配置；仅 Cline / OpenCode 支持就地禁用；不支持环境变量引用语法的 Agent 在输入模式为「引用系统环境变量」时会逐目标报错并给出提示。
 - **分发与回滚**：多目标分发逐目标独立执行，可能部分成功（结果页逐个展示）；失败目标不会回滚已成功目标，但每个被修改的文件都有写前快照，可在「历史与快照」恢复。分发计划当前保存在内存中，服务重启后需重新生成预览。
 - **体检**：使用已保存凭据真实启动/连接服务器；本地纳管条目中的环境变量引用在体检时从服务进程环境展开。
-- **尚未实现的设计功能**：套装/分享包、`mcphub.yaml` 项目声明式同步、上下文预算策略、团队策略、工具试用台、更新中心、矩阵批量操作等（见 docs/PRD.md）。
+- **尚未实现的设计功能**：套装/分享包、`mcphub.yaml` 项目声明式同步、上下文预算策略、团队策略、工具试用台、更新中心、矩阵批量操作等（详见 [docs/PRD.md](./docs/PRD.md)）。
 - **许可证提示**：前端依赖 `tea-component@2.8.0` 的 `package.json` 标注 `license: "UNLICENSED"`；正式对外分发前请确认其授权与合规性（必要时替换为内部获授权版本或其他组件库）。
-- **发布构建注意**：release 模式会把 `src/dist` 前端产物编译进二进制，改动前端后必须先 `npm install && npm run build` 再 `cargo build --release -p mcphub-cli`；debug 构建运行时从 `src/dist` 读取。仓库已包含一份构建好的 `src/dist`，因此克隆后可直接 `cargo build --release -p mcphub-cli`；修改前端后请重新构建并提交 `src/dist`。
+- **发布构建注意**：release 模式会把 `src/dist` 前端产物编译进二进制，改动前端后必须先 `npm install && npm run build` 再 `cargo build --release -p mcphub-cli`；debug 构建运行时从 `src/dist` 读取。
 
-## 文档索引
+## CI 与发布
 
-| 文档 | 内容 | 适合谁读 |
-| --- | --- | --- |
-| [docs/PRD.md](./docs/PRD.md) | 产品需求：背景与痛点、定位、对象模型、P0/P1/P2 功能详述、自设计功能、Web 信息架构与线框图、非功能需求、多平台方案、排期、验收标准、风险、待确认问题 | 全员；产品/设计/研发对齐范围 |
-| [docs/architecture.md](./docs/architecture.md) | 技术架构：总览、crate 划分、领域模型、适配器框架、分发事务管线、存储与密钥、目录与搜索、MCP 探针、**本地 Web 服务安全模型与 HTTP/SSE API**、前端架构、构建发布、测试、威胁模型、演进路线 | 研发 |
-| [docs/catalog-spec.md](./docs/catalog-spec.md) | 规范：市场条目（配方）JSON 结构、市场源索引与签名、Agent 适配器基线能力矩阵与映射示例、占位符规则、错误码、`mcphub.yaml`、分享包 | 研发 / 目录运营 / 适配器贡献者 |
+- `.github/workflows/ci.yml`：推送到 `main` 或创建 PR 时，在 Linux x86_64、macOS arm64、Windows x86_64 上运行 `cargo test --workspace --locked` 并构建 release 二进制。
+- `.github/workflows/release.yml`：推送 `v*` 标签时触发，在 6 个平台 / 架构组合（Linux / macOS / Windows × x86_64 / arm64）上测试、构建并打包，自动创建 GitHub Release 并附加所有产物。
 
-## 30 秒读懂设计
+```bash
+git tag -a v0.1.0 -m "MCPhub v0.1.0"
+git push origin v0.1.0
+```
 
-- **形态（Web）**：终端运行 `mcphub` → 本机回环服务启动（默认 `http://127.0.0.1:43110`，仅监听回环）→ 自动打开默认浏览器。前端是 React + `tea-component` 单页应用，构建产物内嵌进二进制，离线可用、无 CDN、无 WebView 依赖。浏览器拿到的带令牌启动链接先到 `/auth` 换取 HttpOnly 会话 Cookie 再跳转，令牌不留在页面地址里；API 走 Cookie + CSRF 头 + Origin/Host 校验，无 CORS。
-- **市场**：本地可离线使用的 MCP 目录，12 个分类 + 自由标签 + 关键词/传输/信任/运行时/分发状态多维过滤；内置精选源 + 本地/在线可插拔源（签名校验）；条目详情展示真实探测到的工具、所需密钥、风险与兼容 Agent。
-- **本地发现**：自动发现本机 8 个主流 Code Agent 及其已有 MCP 配置；未接管的条目作为「观察对象」，可一键接管为 Hub 管理的实例。
-- **分发**：把同一配方「安装」为实例，再分发到任意「Agent × 用户级/项目级」。写入前展示真实 diff 与风险提示；写前快照、文件锁 + 哈希校验、原子替换、逐目标独立事务、失败可回滚、格式保留（JSONC 注释、TOML 表与注释不被破坏）。
-- **分发矩阵（核心差异化）**：实例 × Agent 一览，启停、批量操作，语义哈希级漂移检测，漂移后三选一：覆盖 / 采纳 / 解除托管。
-- **健康与透明**：真实 MCP 握手 + `tools/list` 探测、错误分类与修复建议；密钥进系统钥匙串，明文落盘范围明确可见；快照恢复与脱敏审计日志。
-- **我补充设计的功能**：套装与分享包、项目工作区 + `mcphub.yaml` 声明式同步（GitOps for MCP）、上下文预算估算、信任等级/风险标签/团队策略、运行时体检、工具试用台、更新中心与新 Agent 同步建议、远期本地聚合网关。
+## 设计文档
 
-## 关键假设（需确认）
+| 文档 | 内容 |
+| --- | --- |
+| [docs/PRD.md](./docs/PRD.md) | 产品需求：背景与痛点、定位、对象模型、P0/P1/P2 功能详述、Web 信息架构与线框图、非功能需求、多平台方案、排期、验收标准、风险、待确认问题 |
+| [docs/architecture.md](./docs/architecture.md) | 技术架构：总览、crate 划分、领域模型、适配器框架、分发事务管线、存储与密钥、目录与搜索、MCP 探针、本地 Web 服务安全模型与 HTTP/SSE API、前端架构、构建发布、测试、威胁模型、演进路线 |
+| [docs/catalog-spec.md](./docs/catalog-spec.md) | 规范：市场条目（配方）JSON 结构、市场源索引与签名、Agent 适配器基线能力矩阵与映射示例、占位符规则、错误码、`mcphub.yaml`、分享包 |
 
-1. 「tea component」按腾讯云 TEA 组件库 `tea-component`（React）理解；如指其他 React 组件库只影响前端实现层。
-2. 已确认（2026-12-14）：**纯 Web 页面，不使用 Tauri/桌面壳**。交付物为单二进制 `mcphub`（内嵌前端）+ 浏览器；不再需要单独的 `mcphub serve` 模式，`mcphub` 默认即启动本地 Web 服务。
-3. 首发适配器：Claude Code、Cursor、VS Code（Copilot）、Codex CLI、Gemini CLI、Windsurf、Cline、OpenCode；文中的路径与字段为**设计基线**，实现时以真实 Agent 实测（fixture）为准。
-4. 市场默认「随二进制内置 + 可选签名在线源更新」，核心流程完全离线可用。
-5. 仅支持桌面版主流浏览器最近两个大版本（Chrome/Edge、Firefox、Safari），不做移动端与多用户远程访问。
-
-完整待确认清单见 [PRD §15](./docs/PRD.md#15-待确认问题)。
-
-## 建议的下一步
-
-1. 评审 PRD，确认 §15 剩余问题（常驻服务、安装/更新方式、移动端、远程访问），冻结 P0 范围。
-2. 启动 M0 预研（2 周）：6 个适配器写入 PoC、JSONC/TOML 保格式写回验证、axum 本地 Web 骨架（令牌/Cookie/CSRF/Host 中间件）+ `tea-component` 三引擎冒烟。
-3. 按 [architecture.md §3](./docs/architecture.md#3-仓库与-crate-划分) 初始化 workspace 与 `docs/catalog-spec.md` 的 schema 校验器，随后进入 M1 迭代。
+[tea-component]: https://www.npmjs.com/package/tea-component

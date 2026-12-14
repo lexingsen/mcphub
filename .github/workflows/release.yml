@@ -1,0 +1,123 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: linux-x86_64
+            os: ubuntu-latest
+            ext: tar.gz
+            binary: mcphub
+          - label: linux-aarch64
+            os: ubuntu-24.04-arm
+            ext: tar.gz
+            binary: mcphub
+          - label: macos-x86_64
+            os: macos-15-intel
+            ext: tar.gz
+            binary: mcphub
+          - label: macos-aarch64
+            os: macos-14
+            ext: tar.gz
+            binary: mcphub
+          - label: windows-x86_64
+            os: windows-latest
+            ext: zip
+            binary: mcphub.exe
+          - label: windows-aarch64
+            os: windows-11-arm
+            ext: zip
+            binary: mcphub.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          key: ${{ matrix.label }}
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked -p mcphub-cli
+
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp "target/release/${{ matrix.binary }}" "dist/${{ matrix.binary }}"
+          chmod +x "dist/${{ matrix.binary }}"
+          cp README.md dist/README.md
+          ARCHIVE="mcphub-${GITHUB_REF_NAME}-${{ matrix.label }}.tar.gz"
+          tar -C dist -czf "$ARCHIVE" "${{ matrix.binary }}" README.md
+          ls -lh "$ARCHIVE"
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/release/${{ matrix.binary }}" "dist/${{ matrix.binary }}"
+          Copy-Item README.md dist/README.md
+          $archive = "mcphub-$env:GITHUB_REF_NAME-${{ matrix.label }}.zip"
+          Push-Location dist
+          Compress-Archive -Path "${{ matrix.binary }}", "README.md" -DestinationPath "../$archive" -Force
+          Pop-Location
+          Get-Item $archive | Select-Object Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: mcphub-${{ github.ref_name }}-${{ matrix.label }}.${{ matrix.ext }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ls -lh artifacts
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --clobber
+          else
+            gh release create "$TAG" artifacts/* --title "MCPhub $TAG" --generate-notes --verify-tag
+          fi
